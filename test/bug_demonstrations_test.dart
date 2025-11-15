@@ -17,29 +17,28 @@ import 'package:test/test.dart';
 
 void main() {
   group('store32 bit shifts', () {
-    test('bytes 2 and 3 both use >>8 instead of >>16 and >>24', () {
+    test('store32 correctly shifts bytes 2 and 3 by 16 and 24', () {
       final buffer = Uint8List(4);
       buffer.store32(0, 0x04030201);
 
       expect(buffer[0], equals(0x01));
       expect(buffer[1], equals(0x02));
-      // Bug: bytes 2 and 3 use >>8 (same shift as byte 1)
-      expect(buffer[2], equals(0x02),
-          reason: 'byte 2 incorrectly uses >>8, should be >>16 (0x03)');
-      expect(buffer[3], equals(0x02),
-          reason: 'byte 3 incorrectly uses >>8, should be >>24 (0x04)');
+      expect(buffer[2], equals(0x03),
+          reason: 'byte 2 correctly uses >>16');
+      expect(buffer[3], equals(0x04),
+          reason: 'byte 3 correctly uses >>24');
     });
 
-    test('with 0xAABBCCDD, bytes 2 and 3 are both 0xBB', () {
+    test('0xAABBCCDD produces correct little-endian bytes', () {
       final buffer = Uint8List(4);
       buffer.store32(0, 0xAABBCCDD);
 
       expect(buffer[0], equals(0xDD));
       expect(buffer[1], equals(0xCC));
-      expect(buffer[2], equals(0xCC),
-          reason: 'byte 2 is 0xCC (>>8) instead of 0xBB (>>16)');
-      expect(buffer[3], equals(0xCC),
-          reason: 'byte 3 is 0xCC (>>8) instead of 0xAA (>>24)');
+      expect(buffer[2], equals(0xBB),
+          reason: 'byte 2 correctly uses >>16');
+      expect(buffer[3], equals(0xAA),
+          reason: 'byte 3 correctly uses >>24');
     });
   });
 
