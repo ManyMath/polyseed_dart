@@ -58,15 +58,15 @@ void main() {
     });
   });
 
-  group('list equals bag semantics', () {
-    test('equals returns true for reordered lists (bag semantics)', () {
-      expect([1, 2, 3].equals([3, 2, 1]), isTrue,
-          reason: 'every(contains) passes because each element exists');
+  group('list equals positional comparison', () {
+    test('equals returns false for reordered lists', () {
+      expect([1, 2, 3].equals([3, 2, 1]), isFalse,
+          reason: 'positional comparison: index 0 differs (1 != 3)');
     });
 
-    test('equals returns true for different frequencies', () {
-      expect([1, 1, 1].equals([1, 2, 3]), isTrue,
-          reason: 'every(item => [1,2,3].contains(item)) is true for [1,1,1]');
+    test('equals returns false for different frequencies', () {
+      expect([1, 1, 1].equals([1, 2, 3]), isFalse,
+          reason: 'positional comparison: index 1 differs (1 != 2)');
     });
   });
 

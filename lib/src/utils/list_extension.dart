@@ -1,7 +1,10 @@
 extension EqualList on List {
   bool equals(List list) {
     if (length != list.length) return false;
-    return every((item) => list.contains(item));
+    for (var i = 0; i < length; i++) {
+      if (this[i] != list[i]) return false;
+    }
+    return true;
   }
 
   bool notEquals(List list) => !equals(list);
