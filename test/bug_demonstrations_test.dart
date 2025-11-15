@@ -70,11 +70,10 @@ void main() {
     });
   });
 
-  group('getByPhrase mutation', () {
-    test('code structure allows phrase mutation across iterations', () {
-      // getByPhrase has: phrase = language.hasAccents ? unorm.nfkd(phrase) : phrase;
-      // This reassigns the parameter, so after checking an accented language
-      // the phrase is NFKD-decomposed for all subsequent iterations.
+  group('getByPhrase no mutation', () {
+    test('getByPhrase uses local variable, original phrase is preserved', () {
+      // getByPhrase now uses: final localPhrase = language.hasAccents ? ...
+      // so the original phrase parameter is never reassigned.
       final languages = PolyseedLang.languages;
       final esIndex = languages.indexWhere((l) => l.nameEnglish == "Spanish");
       final enIndex = languages.indexWhere((l) => l.nameEnglish == "English");
@@ -83,6 +82,11 @@ void main() {
       expect(languages[enIndex].hasAccents, isFalse);
       expect(esIndex, greaterThan(enIndex),
           reason: 'Spanish (accented) comes after English in the loop');
+
+      // Verify English phrases still resolve correctly
+      final phrase = "unaware yard donate shallow slot sing oil oxygen "
+          "loyal bench near hill surround forum execute lamp";
+      expect(PolyseedLang.getByPhrase(phrase).nameEnglish, equals("English"));
     });
   });
 

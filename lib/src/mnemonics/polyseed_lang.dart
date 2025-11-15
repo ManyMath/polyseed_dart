@@ -66,9 +66,9 @@ class PolyseedLang {
   /// Get the [PolyseedLang] using the words of [phrase]
   static PolyseedLang getByPhrase(String phrase) {
     for (var language in languages) {
-      phrase = language.hasAccents ? unorm.nfkd(phrase) : phrase;
+      final localPhrase = language.hasAccents ? unorm.nfkd(phrase) : phrase;
       final phraseWords =
-          language.normalizeSeparator(phrase).split(language.separator);
+          language.normalizeSeparator(localPhrase).split(language.separator);
       if (language.words.containsAll(phraseWords)) {
         return language;
       }
