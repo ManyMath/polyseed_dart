@@ -11,6 +11,7 @@ import 'dart:typed_data';
 
 import 'package:polyseed/polyseed.dart';
 import 'package:polyseed/src/gf_poly.dart';
+import 'package:polyseed/src/utils/exceptions.dart';
 import 'package:polyseed/src/utils/list_extension.dart';
 import 'package:polyseed/src/utils/store_uint8list_extension.dart';
 import 'package:test/test.dart';
@@ -43,25 +44,17 @@ void main() {
   });
 
   group('ChecksumMismatchException type vs instance', () {
-    test('decode throws Type object, not an Exception instance', () {
+    test('decode throws a ChecksumMismatchException instance', () {
       final coin = PolyseedCoin.POLYSEED_MONERO;
       final lang = PolyseedLang.getByEnglishName("English");
       final corruptSeed =
           "abandon yard donate shallow slot sing oil oxygen "
           "loyal bench near hill surround forum execute lamp";
 
-      Object? caught;
-      try {
-        Polyseed.decode(corruptSeed, lang, coin);
-      } catch (e) {
-        caught = e;
-      }
-
-      expect(caught, isNotNull);
-      expect(caught is Type, isTrue,
-          reason: 'throws the Type itself (no parens), not an instance');
-      expect(caught is Exception, isFalse,
-          reason: 'a Type object is not an Exception');
+      expect(
+        () => Polyseed.decode(corruptSeed, lang, coin),
+        throwsA(isA<ChecksumMismatchException>()),
+      );
     });
   });
 

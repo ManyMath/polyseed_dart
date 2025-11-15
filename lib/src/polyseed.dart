@@ -90,7 +90,7 @@ class Polyseed {
     poly.finalize(coin.index);
 
     // validate checksum
-    if (!poly.check()) throw ChecksumMismatchException;
+    if (!poly.check()) throw ChecksumMismatchException();
 
     // decode polynomial into seed data
     var seed = poly.toPolyseedData();
