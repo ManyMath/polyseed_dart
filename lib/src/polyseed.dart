@@ -13,6 +13,7 @@ import 'package:polyseed/src/polyseed_features.dart';
 import 'package:polyseed/src/polyseed_storage.dart';
 import 'package:polyseed/src/utils/exceptions.dart';
 import 'package:polyseed/src/utils/store_uint8list_extension.dart';
+import 'package:unorm_dart/unorm_dart.dart' as unorm;
 
 class Polyseed {
   /// The number of words required for a valid Polyseed phrase
@@ -162,8 +163,9 @@ class Polyseed {
     salt[14] = 0xff;
     salt[15] = 0xff;
 
+    final normalizedPassword = unorm.nfkd(password);
     final mask =
-        _deriveKey(Uint8List.fromList(utf8.encode(password)), salt, 32);
+        _deriveKey(Uint8List.fromList(utf8.encode(normalizedPassword)), salt, 32);
 
     // apply mask
     for (var i = 0; i < GFPoly.secretSize; ++i) {
