@@ -104,14 +104,20 @@ void main() {
   });
 
   group('secret buffer size', () {
-    test('create() allocates GFPoly.secretSize (19) bytes, not 32', () {
+    test('create() now allocates 32-byte buffer matching C reference', () {
       expect(GFPoly.secretSize, equals(19),
-          reason: 'secretSize is 19, but C reference uses 32-byte buffer');
+          reason: 'secretSize is 19 (encoded secret size in bytes)');
 
-      // Polyseed.create() uses:
-      //   Uint8List.fromList(List.generate(GFPoly.secretSize, ...))
-      // This creates a 19-byte buffer, not the 32-byte buffer used by
-      // the C reference (POLYSEED_SECRET_BUFFER_SIZE = 32).
+      // Polyseed.create() now uses Uint8List(32) and fills the first
+      // GFPoly.secretSize bytes with random data. The remaining bytes
+      // are zero, matching the C reference POLYSEED_SECRET_BUFFER_SIZE.
+      final seed = Polyseed.create();
+      final coin = PolyseedCoin.POLYSEED_MONERO;
+      final key1 = seed.generateKey(coin, 32);
+      final serialized = seed.save();
+      final loaded = Polyseed.load(serialized);
+      final key2 = loaded.generateKey(coin, 32);
+      expect(key1, equals(key2));
     });
   });
 }

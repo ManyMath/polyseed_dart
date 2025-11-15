@@ -50,8 +50,10 @@ class Polyseed {
         (DateTime.now().millisecondsSinceEpoch / 1000).round());
 
     final random = Random.secure();
-    final secret = Uint8List.fromList(
-        List<int>.generate(GFPoly.secretSize, (index) => random.nextInt(256)));
+    final secret = Uint8List(32);
+    for (var i = 0; i < GFPoly.secretSize; i++) {
+      secret[i] = random.nextInt(256);
+    }
     secret[GFPoly.secretSize - 1] &= PolyseedStorage.clearMask;
 
     final seed = PolyseedData(
