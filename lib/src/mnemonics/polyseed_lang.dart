@@ -66,10 +66,9 @@ class PolyseedLang {
   /// Get the [PolyseedLang] using the words of [phrase]
   static PolyseedLang getByPhrase(String phrase) {
     for (var language in languages) {
-      final localPhrase = language.hasAccents ? unorm.nfkd(phrase) : phrase;
       final phraseWords =
-          language.normalizeSeparator(localPhrase).split(language.separator);
-      if (language.words.containsAll(phraseWords)) {
+          language.normalizeSeparator(phrase).split(language.separator);
+      if (phraseWords.every((word) => language.findWord(word) >= 0)) {
         return language;
       }
     }
@@ -86,10 +85,61 @@ class PolyseedLang {
     }
   }
 
+  /// Find a word in the word list, supporting prefix matching for languages
+  /// with hasPrefix=true and accent-stripping for languages with hasAccents=true.
+  int findWord(String word) {
+    if (hasPrefix) {
+      return _prefixMatchSearch(word);
+    } else {
+      final target = hasAccents ? unorm.nfkd(word) : word;
+      final idx = words.indexWhere((w) => (hasAccents ? unorm.nfkd(w) : w) == target);
+      return idx;
+    }
+  }
+
+  int _prefixMatchSearch(String word) {
+    const prefixLen = 4;
+
+    String stripAccents(String s) =>
+      unorm.nfkd(s).runes.where((r) => String.fromCharCode(r).codeUnitAt(0) < 128).map((r) => String.fromCharCode(r)).join();
+
+    final targetWord = hasAccents ? stripAccents(word) : word;
+    final targetChars = targetWord.runes.toList();
+
+    int? matchIdx;
+    for (var i = 0; i < words.length; i++) {
+      final langWord = hasAccents ? stripAccents(words[i]) : words[i];
+      final langChars = langWord.runes.toList();
+
+      var matches = true;
+      var count = 0;
+      for (var j = 0; j < prefixLen && j < targetChars.length && j < langChars.length; j++) {
+        if (targetChars[j] != langChars[j]) {
+          matches = false;
+          break;
+        }
+        count++;
+      }
+      if (count < prefixLen) {
+        if (count < targetChars.length || count < langChars.length) {
+          matches = false;
+        }
+      }
+
+      if (matches) {
+        if (matchIdx != null) {
+          return -1; // ambiguous prefix
+        }
+        matchIdx = i;
+      }
+    }
+    return matchIdx ?? -1;
+  }
+
   /// Decode a valid seed [phrase] into it's coefficients
   List<int> decodePhrase(String phrase) => normalizeSeparator(phrase)
       .split(separator)
-      .map((e) => words.indexOf(hasAccents ? unorm.nfkd(e) : e))
+      .map((e) => findWord(e))
       .toList();
 
   /// Encode a seed [coefficients] into a valid seed phrase

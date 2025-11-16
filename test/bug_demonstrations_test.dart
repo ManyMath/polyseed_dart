@@ -90,16 +90,34 @@ void main() {
     });
   });
 
-  group('no prefix matching', () {
-    test('indexOf returns -1 for 4-char prefix of a valid word', () {
+  group('prefix matching', () {
+    test('findWord resolves 4-char prefix to full word', () {
       final lang = PolyseedLang.getByEnglishName("English");
       expect(lang.hasPrefix, isTrue);
 
       final fullIdx = lang.words.indexOf("unaware");
       expect(fullIdx, greaterThanOrEqualTo(0));
 
-      expect(lang.words.indexOf("unaw"), equals(-1),
-          reason: 'indexOf requires exact match, no prefix support');
+      // indexOf still requires exact match
+      expect(lang.words.indexOf("unaw"), equals(-1));
+
+      // But findWord supports prefix matching
+      expect(lang.findWord("unaw"), equals(fullIdx),
+          reason: 'findWord matches "unaw" to "unaware" via prefix');
+    });
+
+    test('decoding truncated words succeeds via prefix matching', () {
+      final lang = PolyseedLang.getByEnglishName("English");
+      final phrase = "unaware yard donate shallow slot sing oil oxygen "
+          "loyal bench near hill surround forum execute lamp";
+      final truncated = phrase
+          .split(" ")
+          .map((w) => w.length > 4 ? w.substring(0, 4) : w)
+          .join(" ");
+
+      final coefficients = lang.decodePhrase(truncated);
+      expect(coefficients.where((c) => c == -1).length, equals(0),
+          reason: 'all truncated words decode via prefix matching');
     });
   });
 
