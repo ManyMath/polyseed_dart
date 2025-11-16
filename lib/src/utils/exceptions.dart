@@ -30,3 +30,7 @@ class UnsupportedSeedFeatureException extends PolyseedException {
 class InvalidSeedFormatException extends PolyseedException {
   InvalidSeedFormatException() : super("Invalid seed format");
 }
+
+class AmbiguousLangException extends PolyseedException {
+  AmbiguousLangException() : super("Multiple languages match the phrase");
+}

@@ -65,14 +65,19 @@ class PolyseedLang {
 
   /// Get the [PolyseedLang] using the words of [phrase]
   static PolyseedLang getByPhrase(String phrase) {
+    PolyseedLang? matched;
     for (var language in languages) {
       final phraseWords =
           language.normalizeSeparator(phrase).split(language.separator);
       if (phraseWords.every((word) => language.findWord(word) >= 0)) {
-        return language;
+        if (matched != null) {
+          throw AmbiguousLangException();
+        }
+        matched = language;
       }
     }
-    throw UnknownLangException();
+    if (matched == null) throw UnknownLangException();
+    return matched;
   }
 
   /// Check if the given words of a [phrase] are from a valid BIP-32 [PolyseedLang]
